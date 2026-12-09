@@ -395,7 +395,8 @@ header .countrow .syncst,header .countrow .recchip{margin-top:0}
 #nkstat{margin-top:4px;font-size:13px;color:var(--sub);display:flex;gap:14px;font-variant-numeric:tabular-nums}
 #nkstat b{color:var(--ink);font-weight:700;margin-left:4px}
 #nkclose{position:absolute;top:calc(var(--st) + 10px);right:12px;z-index:6}
-#nkstage{position:absolute;left:12px;right:12px;top:calc(var(--st) + 76px);bottom:calc(var(--sb) + 156px)}
+#nkstage{position:absolute;left:6px;right:6px;top:calc(var(--st) + 70px);bottom:calc(var(--sb) + 10px);transition:bottom .45s cubic-bezier(.3,.7,.3,1)}/* v17: プレイ中は下の余白まで盤面を広げる */
+#nk.clear #nkstage{bottom:var(--nkclr,calc(var(--sb) + 150px))}/* v17: クリア時はおめでとう表示の上までに盤面を縮める */
 #nkgrid{width:100%;height:100%;display:grid;justify-content:center;align-content:center}
 .nkc{position:relative;aspect-ratio:63/88;perspective:900px;cursor:pointer;padding:0;display:block;touch-action:manipulation}
 .nkc .nki{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .35s}
@@ -422,10 +423,25 @@ header .countrow .syncst,header .countrow .recchip{margin-top:0}
 #nkempty{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;color:var(--sub);line-height:1.8;padding:30px;font-size:14px}
 #nkempty.on{display:flex}
 #nkemsg{white-space:pre-line}
+#nkcf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+/* v17: ペアがそろった瞬間の小さな反応（弾む＋細いピンクの光＋小さなキラッとハート） */
+.nkc.hit{animation:nkhit .46s cubic-bezier(.3,.7,.3,1)}
+@keyframes nkhit{0%{transform:scale(1)}38%{transform:scale(1.06)}72%{transform:scale(.99)}100%{transform:scale(1)}}
+.nkglow{position:absolute;inset:0;border-radius:9%/6.4%;pointer-events:none;opacity:0;box-shadow:0 0 0 2.5px rgba(255,79,134,.9),0 0 18px 6px rgba(255,122,163,.55)}
+.nkc.hit .nkglow{animation:nkglow .6s ease-out}
+@keyframes nkglow{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
+.nkspk{position:absolute;pointer-events:none;opacity:0;transform:translate(-50%,-50%);background-position:center;background-size:contain;background-repeat:no-repeat;z-index:3}
+.nkspk.st{width:22px;height:22px;background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyIDBjLjkgNy4yIDQuOCAxMS4xIDEyIDEyLTcuMi45LTExLjEgNC44LTEyIDEyLS45LTcuMi00LjgtMTEuMS0xMi0xMkM3LjIgMTEuMSAxMS4xIDcuMiAxMiAweiIgZmlsbD0iI2ZmNGY4NiIvPjwvc3ZnPg==");filter:drop-shadow(0 1px 2px rgba(255,79,134,.35))}
+.nkspk.st.sm{width:14px;height:14px}
+.nkspk.ht{width:15px;height:15px;background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyIDIwLjRjLTQuNi0zLjItNy40LTUuOS03LjQtOWE0IDQgMCAwIDEgNy40LTIuMSA0IDQgMCAwIDEgNy40IDIuMWMwIDMuMS0yLjggNS44LTcuNCA5eiIgZmlsbD0iI2ZmNmY5YyIvPjwvc3ZnPg==");filter:drop-shadow(0 1px 2px rgba(255,79,134,.3))}
+.nkc.hit .nkspk{animation:nkspk .85s cubic-bezier(.2,.7,.3,1) forwards;animation-delay:var(--d,0s)}
+@keyframes nkspk{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-20deg)}22%{opacity:1;transform:translate(calc(-50% + var(--mx,0px)),calc(-50% + var(--my,0px))) scale(1.12) rotate(0)}38%{transform:translate(calc(-50% + var(--mx,0px)*1.2),calc(-50% + var(--my,0px)*1.2)) scale(1) rotate(8deg)}62%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--ex,0px)),calc(-50% + var(--ey,0px))) scale(.7) rotate(30deg)}}
+@media (prefers-reduced-motion:reduce){.nkc.hit{animation:none}.nkc.hit .nkspk{display:none}.nkc.hit .nkglow{animation:nkglowrm .6s ease-out}}
+@keyframes nkglowrm{0%{opacity:0}30%{opacity:.7}100%{opacity:0}}
 #nkempty .pill{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.08);color:var(--ink)}
 #nkempty .pill[hidden]{display:none}
-@media(min-width:700px){#nkhead{padding-left:28px}#nkstage{left:28px;right:28px}}
-@media (prefers-reduced-motion:reduce){.nkc .nki{transition:none}}
+@media(min-width:700px){#nkhead{padding-left:28px}#nkstage{left:16px;right:16px}}
+@media (prefers-reduced-motion:reduce){.nkc .nki{transition:none}#nkstage{transition:none}}
 </style></head><body>
 <header>
 <div class="toprow"><h1 class="logo" aria-label="推しポケ"><svg class="lmark" width="22" height="28" viewBox="0 0 22 28" aria-hidden="true"><rect x="1" y="1" width="20" height="26" rx="5" fill="#ff4f86"/><path d="M11 18.6c-3.2-2.2-5-4-5-6a2.6 2.6 0 0 1 5-1 2.6 2.6 0 0 1 5 1c0 2-1.8 3.8-5 6z" fill="#fff"/></svg><span class="ltxt">推しポケ</span></h1>
@@ -468,6 +484,7 @@ header .countrow .syncst,header .countrow .recchip{margin-top:0}
 <button class="iconbtn" id="nkclose" type="button" aria-label="閉じる"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <div id="nkstage"><div id="nkgrid"></div></div>
 <div id="nkempty"><svg width="72" height="96" viewBox="0 0 72 96" fill="none" stroke="#c7c7cc" stroke-width="2.5" stroke-dasharray="7 6"><rect x="3" y="3" width="66" height="90" rx="9"/></svg><div id="nkemsg"></div><button class="pill" id="nkall" type="button" hidden>すべてのカードで遊ぶ</button></div>
+<canvas id="nkcf" aria-hidden="true"></canvas>
 <div id="nkbtns"><div id="nkmsg"><b>おめでとう！ぜんぶそろったよ</b><span id="nkres"></span></div><div class="nkrow"><button class="pill" id="nkdone" type="button">とじる</button><button class="pill pri" id="nkagain" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>もう一回</button></div></div>
 </div>
 <dialog id="dlg"><form method="dialog" id="form"><span tabindex="-1" autofocus class="fstart"></span>
@@ -724,16 +741,22 @@ const NK_HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4c-4
 function nkShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function nkFmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function nkLayout(){// 画面に全部入る、いちばん大きい並び（3×4・2×3 など）を選ぶ
-  const n=NK.list.length;if(!n)return;const r=nkstage.getBoundingClientRect(),g=r.width>=640?12:8,cand=[];let best=null;
-  for(let c=2;c<=n/2;c++){if(n%c)continue;const rw=n/c;if(rw<2)continue;const w=Math.min((r.width-g*(c-1))/c,(r.height-g*(rw-1))/rw*63/88,180);cand.push({c,rw,w,g})}
+  const n=NK.list.length;if(!n)return;const r=nkstage.getBoundingClientRect(),pc=innerWidth>=700,g=pc?10:6,cand=[];let best=null;
+  const ah=r.height;
+  const cap=pc?280:240;// v17: 上限を見直し（大きすぎない範囲で）
+  for(let c=1;c<=n;c++){if(n%c)continue;const rw=n/c;if(c<2&&rw<2)continue;const w=Math.min((r.width-g*(c-1))/c,(ah-g*(rw-1))/rw*63/88,cap);cand.push({c,rw,w,g})}
   const mx=Math.max(...cand.map(x=>x.w));best=cand.filter(x=>x.w>=mx*.7).sort((p,q)=>Math.abs(p.c-p.rw)-Math.abs(q.c-q.rw)||q.w-p.w)[0];// いちばん大きい並びに近い大きさで、できるだけ正方形に近い並び（3×4 など）
-  if(!best)return;NK.cols=best.c;NK.rows=best.rw;
-  nkgrid.style.gridTemplateColumns=`repeat(${best.c},${Math.floor(best.w)}px)`;nkgrid.style.gap=best.g+'px'}
+  if(!best)return;if(NK.fix&&NK.fix.n===n){const f=cand.find(x=>x.c===NK.fix.c);if(f)best=f}else NK.fix={n,c:best.c};// v17: 遊び始めに決めた並びを、クリア時や画面回転でも保つ
+  NK.cols=best.c;NK.rows=best.rw;
+  nkgrid.style.gridTemplateColumns=`repeat(${best.c},${Math.floor(best.w)}px)`;nkgrid.style.gridTemplateRows=`repeat(${best.rw},${Math.floor(best.w*88/63)}px)`;nkgrid.style.gap=best.g+'px'}
+let nkAnim=0;
+function nkAnimLayout(ms){cancelAnimationFrame(nkAnim);const t0=performance.now();const step=t=>{nkLayout();if(t-t0<ms+60)nkAnim=requestAnimationFrame(step);else nkAnim=0};nkAnim=requestAnimationFrame(step)}
 function nkTime(){nktm.textContent=nkFmt(NK.t0?Date.now()-NK.t0:0)}
 function nkStop(){clearInterval(NK.tick);NK.tick=0;clearTimeout(NK.wait);NK.wait=0}
 function nkEmpty(msg,showAll){nkStop();NK.list=[];nkgrid.innerHTML='';nkbtns.classList.remove('on');nkstat.style.visibility='hidden';nkemsg.textContent=msg;nkall.hidden=!showAll;nkempty.classList.add('on')}
 function nkStart(){
-  nkStop();NK.first=null;NK.lock=false;NK.moves=0;NK.done=0;NK.t0=0;nkmv.textContent='0';nktm.textContent='0:00';
+  if(nk.classList.contains('clear')){cancelAnimationFrame(nkAnim);nkAnim=0;nkstage.style.transition='none';nk.classList.remove('clear');void nkstage.offsetHeight;nkstage.style.transition=''}// もう一回：盤面をすぐプレイ中の大きさに戻す
+  nkConfettiStop();nkStop();NK.fix=null;NK.first=null;NK.lock=false;NK.moves=0;NK.done=0;NK.t0=0;nkmv.textContent='0';nktm.textContent='0:00';
   nkbtns.classList.remove('on');nkempty.classList.remove('on');nkstat.style.visibility='';
   const fol=!NK.all&&curFolder?folders.find(f=>f.id===curFolder):null;nkfol.hidden=!fol;nkfol.textContent=fol?fol.name:'';
   const pool=(NK.all?cards:inFolder()).filter(c=>c.img);
@@ -753,15 +776,74 @@ function nkTap(b){
   b.classList.add('up');
   if(!NK.first){NK.first=b;return}
   const a=NK.first;NK.first=null;NK.moves++;nkmv.textContent=NK.moves;
-  if(a.dataset.k===b.dataset.k){a.classList.add('ok');b.classList.add('ok');NK.done++;
-    if(NK.done===NK.pairs){nkTime();clearInterval(NK.tick);NK.tick=0;nkres.textContent=NK.moves+'回 ・ '+nkFmt(Date.now()-NK.t0);setTimeout(()=>{if(NK.on)nkbtns.classList.add('on')},500)}
+  if(a.dataset.k===b.dataset.k){a.classList.add('ok');b.classList.add('ok');nkHit(a);nkHit(b);NK.done++;
+    if(NK.done===NK.pairs){nkTime();clearInterval(NK.tick);NK.tick=0;nkres.textContent=NK.moves+'回 ・ '+nkFmt(Date.now()-NK.t0);setTimeout(()=>{if(NK.on){nkbtns.classList.add('on');nk.style.setProperty('--nkclr',Math.max(0,Math.round(innerHeight-nkbtns.getBoundingClientRect().top+12))+'px');nk.classList.add('clear');nkAnimLayout(450);nkConfetti()}},500)}
   }else{NK.lock=true;NK.wait=setTimeout(()=>{a.classList.remove('up');b.classList.remove('up');NK.lock=false;NK.wait=0},850)}}
 function openNK(all){menu.classList.remove('on');NK.on=true;NK.all=!!all;nk.classList.add('on');nkStart()}
-function closeNK(){NK.on=false;nkStop();nk.classList.remove('on');nkgrid.innerHTML='';NK.list=[]}
+function closeNK(){NK.on=false;nk.classList.remove('clear');cancelAnimationFrame(nkAnim);nkAnim=0;nkstage.style.transition='';nkConfettiStop();nkStop();nk.classList.remove('on');nkgrid.innerHTML='';NK.list=[]}
 nkmi.onclick=()=>openNK(false);nkclose.onclick=closeNK;nkdone.onclick=closeNK;nkagain.onclick=()=>nkStart();nkall.onclick=()=>openNK(true);
 nkgrid.addEventListener('click',e=>nkTap(e.target.closest('.nkc')));
 addEventListener('resize',()=>{if(NK.on)nkLayout()});
 window.__oshi={S,get baseY(){return baseY},get back(){return showingBack()},get lastRel(){return lastRel},get pack(){return P},get folders(){return folders},get cur(){return {folder:curFolder,own:curOwn}},CR};
+
+// v17: ペアがそろった瞬間の小さな反応（次のタップは待たせない）
+const NK_SPARK=[[2,1,'st',0],[99,5,'ht',.06],[72,-5,'st sm',.12]];
+function nkHit(el){
+  el.querySelectorAll('.nkglow,.nkspk').forEach(x=>x.remove());
+  const gl=document.createElement('i');gl.className='nkglow';el.appendChild(gl);
+  NK_SPARK.forEach(([x,y,k,d])=>{const s=document.createElement('i');s.className='nkspk '+k;s.style.left=x+'%';s.style.top=y+'%';s.style.setProperty('--d',d+'s');
+    const r=el.getBoundingClientRect(),sx=r.left+r.width*x/100;let dx=(x-50)*.22;
+    if(sx+dx<14)dx=14-sx;if(sx+dx>innerWidth-14)dx=innerWidth-14-sx;// 画面の外にはみ出さないように
+    const dy=y<0?-10:0;s.style.setProperty('--mx',dx*.6+'px');s.style.setProperty('--my',(dy*.6-2)+'px');s.style.setProperty('--ex',dx+'px');s.style.setProperty('--ey',(dy-7)+'px');el.appendChild(s)});
+  el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');
+  clearTimeout(el._hit);el._hit=setTimeout(()=>{el.classList.remove('hit');el.querySelectorAll('.nkglow,.nkspk').forEach(x=>x.remove())},900)}
+// v17: クリアの紙吹雪（画面に描くだけ。保存データには触らない）
+const CF={raf:0,t0:0,ps:[],ctx:null,W:0,H:0};
+const CF_COLS=['#ff4f86','#ff7aa3','#ff9fbe','#ffc2d6','#ffd7e4','#e3d4ff','#ffdcc2','#fff0a8'];
+const CF_W=[26,24,15,10,6,7,6,6];// ピンク系が多くなるように重みづけ
+function cfColor(){let r=Math.random()*CF_W.reduce((a,b)=>a+b,0);for(let i=0;i<CF_COLS.length;i++){r-=CF_W[i];if(r<0)return CF_COLS[i]}return CF_COLS[0]}
+function cfHeart(g,s){g.beginPath();g.moveTo(0,s*.38);g.bezierCurveTo(-s*.55,-s*.02,-s*.5,-s*.5,0,-s*.2);g.bezierCurveTo(s*.5,-s*.5,s*.55,-s*.02,0,s*.38);g.closePath()}
+function nkConfettiStop(){if(CF.raf)cancelAnimationFrame(CF.raf);CF.raf=0;CF.ps=[];if(CF.ctx)CF.ctx.clearRect(0,0,nkcf.width,nkcf.height)}
+function nkConfetti(){
+  nkConfettiStop();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const r=nk.getBoundingClientRect(),W=r.width,H=r.height,dpr=Math.min(devicePixelRatio||1,2);
+  CF.W=W;CF.H=H;nkcf.width=Math.round(W*dpr);nkcf.height=Math.round(H*dpr);
+  const g=nkcf.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);CF.ctx=g;
+  const pc=W>=700,n=pc?Math.min(120,Math.round(72*W/900)):46,k=pc?Math.min(1.35,Math.max(1,W/1100)):1;// 画面の大きさに合わせて粒の大きさと速さを少し調整
+  for(let i=0;i<n;i++){
+    const heart=i%7===3,circle=!heart&&i%6===5;
+    CF.ps.push({heart,circle,c:cfColor(),
+      d:Math.random()*(pc?.9:.7),x:Math.random()*W,y:-16-Math.random()*40,
+      vx:(Math.random()-.5)*40*k,vy:H*(.36+Math.random()*.16)*k,
+      w:(heart?11:circle?6:5+Math.random()*4)*k,h:(heart?11:circle?6:8+Math.random()*6)*k,
+      rot:Math.random()*Math.PI*2,vr:(Math.random()-.5)*5,
+      ph:Math.random()*Math.PI*2,sw:(14+Math.random()*22)*k,fp:Math.random()*Math.PI*2,fs:5+Math.random()*5})}
+  CF.t0=performance.now();CF.raf=requestAnimationFrame(cfLoop)}
+function cfLoop(now){
+  const g=CF.ctx;if(!g){CF.raf=0;return}
+  const t=(now-CF.t0)/1000,H=CF.H;
+  g.clearRect(0,0,nkcf.width,nkcf.height);
+  if(t>=3.4||!NK.on){nkConfettiStop();return}
+  let alive=0;
+  for(const p of CF.ps){
+    const tt=t-p.d;if(tt<0){alive++;continue}
+    const y=p.y+p.vy*tt;// ゆっくり一定の速さで、ひらひらと落ちる
+    if(y>H+30)continue;alive++;
+    const x=p.x+p.vx*tt+Math.sin(tt*2.2+p.ph)*p.sw;
+    const fadeIn=Math.min(1,tt/.2),fadeOut=t>2.3?Math.max(0,1-(t-2.3)/1.1):1;
+    const bottom=Math.min(1,(H+30-y)/(H*.18));// 画面の下のほうで自然に薄くなる
+    g.globalAlpha=fadeIn*fadeOut*bottom;
+    g.save();g.translate(x,y);g.rotate(p.rot+p.vr*tt);
+    const fx=Math.cos(tt*p.fs+p.fp);g.scale(Math.abs(fx)<.18?.18*Math.sign(fx||1):fx,1);// 紙がくるっと裏返る感じ
+    g.fillStyle=p.c;
+    if(p.heart){cfHeart(g,p.w);g.fill()}
+    else if(p.circle){g.beginPath();g.arc(0,0,p.w/2,0,Math.PI*2);g.fill()}
+    else{const w=p.w,h=p.h,rr=Math.min(w,h)*.35;g.beginPath();g.moveTo(-w/2+rr,-h/2);g.arcTo(w/2,-h/2,w/2,h/2,rr);g.arcTo(w/2,h/2,-w/2,h/2,rr);g.arcTo(-w/2,h/2,-w/2,-h/2,rr);g.arcTo(-w/2,-h/2,w/2,-h/2,rr);g.closePath();g.fill()}
+    g.restore()}
+  g.globalAlpha=1;
+  if(!alive){nkConfettiStop();return}
+  CF.raf=requestAnimationFrame(cfLoop)}
 
 // ===== ランダムパック（選ぶ → 自動で開いて3枚が表向きで出てくる） =====
 let P=null;const NP=7;
