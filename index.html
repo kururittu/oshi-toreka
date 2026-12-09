@@ -385,6 +385,47 @@ header .countrow .syncst,header .countrow .recchip{margin-top:0}
 .ptap.off,.ptxt.off{opacity:0}
 @keyframes ptring{0%{transform:scale(.45);opacity:.9}100%{transform:scale(1.9);opacity:0}}@keyframes ptbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.ptap .pf,.ptap .pf::before{animation:none}.ptap .pf::before{transform:scale(1.25);opacity:.5}}
+
+/* v16: 神経衰弱（パック画面と同じ全画面。裏はアプリの既存のピンクの裏面） */
+#nk{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 80% at 50% 40%,#ffffff,#f1f1f5);display:none;user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:manipulation}
+#nk.on{display:block}
+#nkhead{position:absolute;left:0;right:0;top:0;z-index:5;padding:calc(var(--st) + 14px) 62px 0 16px}
+#nkhead h2{margin:0;font-size:24px;font-weight:700;letter-spacing:.04em;line-height:1.2;display:flex;align-items:baseline;gap:8px}
+#nkhead h2 small{font-size:12px;color:var(--sub);font-weight:500;letter-spacing:.025em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nkstat{margin-top:4px;font-size:13px;color:var(--sub);display:flex;gap:14px;font-variant-numeric:tabular-nums}
+#nkstat b{color:var(--ink);font-weight:700;margin-left:4px}
+#nkclose{position:absolute;top:calc(var(--st) + 10px);right:12px;z-index:6}
+#nkstage{position:absolute;left:12px;right:12px;top:calc(var(--st) + 76px);bottom:calc(var(--sb) + 156px)}
+#nkgrid{width:100%;height:100%;display:grid;justify-content:center;align-content:center}
+.nkc{position:relative;aspect-ratio:63/88;perspective:900px;cursor:pointer;padding:0;display:block;touch-action:manipulation}
+.nkc .nki{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .35s}
+.nkc.up .nki{transform:rotateY(180deg)}
+.nkc .nkf,.nkc .nkb{position:absolute;inset:0;border-radius:9%/6.4%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.10),0 1px 3px rgba(0,0,0,.06)}
+.nkc .nkf{transform:rotateY(180deg);background:#f2f2f5}
+.nkc .nkf img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.nkc .nkb{--b1:#ff6f9c;--b2:#d42d69;display:grid;place-items:center;background:
+ radial-gradient(120% 70% at 15% 0%,rgba(255,255,255,.28),rgba(255,255,255,0) 60%),
+ radial-gradient(90% 60% at 100% 100%,rgba(0,0,0,.22),rgba(0,0,0,0) 70%),
+ linear-gradient(155deg,var(--b1),var(--b2))}
+.nkc .nkb svg{width:34%;height:auto;opacity:.92;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
+.nkc .nkf::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 0 var(--pink);transition:box-shadow .3s;pointer-events:none}
+.nkc.ok .nkf::after{box-shadow:inset 0 0 0 3px var(--pink)}
+.nkc:not(.up):active{transform:scale(.97)}
+#nkbtns{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 24px);display:flex;flex-direction:column;align-items:center;gap:14px;z-index:5;opacity:0;pointer-events:none;transition:opacity .4s}
+#nkbtns.on{opacity:1;pointer-events:auto}
+#nkmsg{text-align:center;line-height:1.5}
+#nkmsg b{display:block;font-size:18px;font-weight:700}
+#nkmsg span{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+#nkbtns .nkrow{display:flex;gap:26px}
+#nkbtns .pill{height:50px;padding:0 26px;box-shadow:0 4px 16px rgba(0,0,0,.08);display:flex;align-items:center;gap:6px}
+#nkbtns .pill:not(.pri){background:#fff}
+#nkempty{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;color:var(--sub);line-height:1.8;padding:30px;font-size:14px}
+#nkempty.on{display:flex}
+#nkemsg{white-space:pre-line}
+#nkempty .pill{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.08);color:var(--ink)}
+#nkempty .pill[hidden]{display:none}
+@media(min-width:700px){#nkhead{padding-left:28px}#nkstage{left:28px;right:28px}}
+@media (prefers-reduced-motion:reduce){.nkc .nki{transition:none}}
 </style></head><body>
 <header>
 <div class="toprow"><h1 class="logo" aria-label="推しポケ"><svg class="lmark" width="22" height="28" viewBox="0 0 22 28" aria-hidden="true"><rect x="1" y="1" width="20" height="26" rx="5" fill="#ff4f86"/><path d="M11 18.6c-3.2-2.2-5-4-5-6a2.6 2.6 0 0 1 5-1 2.6 2.6 0 0 1 5 1c0 2-1.8 3.8-5 6z" fill="#fff"/></svg><span class="ltxt">推しポケ</span></h1>
@@ -394,6 +435,8 @@ header .countrow .syncst,header .countrow .recchip{margin-top:0}
 </header>
 <div id="ssh" aria-hidden="true"><div class="sbg" id="sbg"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="並び順と絞り込み"><div class="sgrab"></div><div class="ssec"><div class="shd">並び順</div><div class="seg" id="segsort" role="radiogroup"><button type="button" data-v="desc">新しい順</button><button type="button" data-v="asc">古い順</button><button type="button" data-v="member">メンバー順</button></div></div><div class="ssec"><div class="shd">持ってるカード</div><div class="seg" id="segown" role="radiogroup"><button type="button" data-v="">すべて</button><button type="button" data-v="y">持ってる！</button><button type="button" data-v="w">欲しい！</button></div></div><div class="ssec" id="smemsec"><div class="shd">メンバー</div><div class="mrows" id="mrows"></div></div><div class="sfoot"><button type="button" class="sreset" id="sreset">リセット</button><button type="button" class="pill pri" id="sok">OK</button></div></div></div>
 <div id="menu" role="menu">
+<button class="mi" id="nkmi" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="9.5" height="13" rx="2"/><rect x="11.5" y="5" width="9.5" height="13" rx="2" transform="rotate(8 16.2 11.5)"/></svg><span class="mit">神経衰弱</span></button>
+<hr>
 <button class="mi" id="exp" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="mit">バックアップを保存</span><span class="mis due" id="expdue" hidden>そろそろ保存しよう</span></button>
 <label class="mi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>バックアップを読み込む<input id="imp" type="file" accept=".json,application/json" hidden></label>
 
@@ -419,6 +462,13 @@ header .countrow .syncst,header .countrow .recchip{margin-top:0}
 <div id="pglow"></div><div id="pstage"></div>
 <div id="pempty"><svg width="72" height="96" viewBox="0 0 72 96" fill="none" stroke="#c7c7cc" stroke-width="2.5" stroke-dasharray="7 6"><rect x="3" y="3" width="66" height="90" rx="9"/></svg><button class="rbtn big" id="pempadd" type="button" aria-label="写真を追加"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <div id="pbtns"><button class="pill" id="pdone" type="button">とじる</button><button class="pill pri" id="pagain" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>もう一回引く</button></div>
+</div>
+<div id="nk" aria-label="神経衰弱">
+<div id="nkhead"><h2><span>神経衰弱</span><small id="nkfol" hidden></small></h2><div id="nkstat"><span>めくった回数<b id="nkmv">0</b></span><span>タイム<b id="nktm">0:00</b></span></div></div>
+<button class="iconbtn" id="nkclose" type="button" aria-label="閉じる"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div id="nkstage"><div id="nkgrid"></div></div>
+<div id="nkempty"><svg width="72" height="96" viewBox="0 0 72 96" fill="none" stroke="#c7c7cc" stroke-width="2.5" stroke-dasharray="7 6"><rect x="3" y="3" width="66" height="90" rx="9"/></svg><div id="nkemsg"></div><button class="pill" id="nkall" type="button" hidden>すべてのカードで遊ぶ</button></div>
+<div id="nkbtns"><div id="nkmsg"><b>おめでとう！ぜんぶそろったよ</b><span id="nkres"></span></div><div class="nkrow"><button class="pill" id="nkdone" type="button">とじる</button><button class="pill pri" id="nkagain" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>もう一回</button></div></div>
 </div>
 <dialog id="dlg"><form method="dialog" id="form"><span tabindex="-1" autofocus class="fstart"></span>
 <div style="display:flex;gap:12px;align-items:center"><div class="prevw"><img id="dprev" class="prev" alt=""><button type="button" id="dcrop" class="cropbtn" aria-label="トリミング"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button></div><div id="dtitle" style="font-weight:700;font-size:17px">カード情報</div></div>
@@ -667,7 +717,50 @@ function doFlip(){baseY+=180;S.vry+=120}
 fflip.onclick=doFlip;fclose.onclick=closeFull;full.addEventListener('click',e=>{if(e.target===full)closeFull()});
 fedit.onclick=()=>{if(fcur)edit(fcur)};
 fdel.onclick=async()=>{const c=fcur;if(!c||!confirm('このカードを削除しますか？'))return;await del(c.id);cards=cards.filter(x=>x!==c);closeFull();render()};
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(ssh.classList.contains('on')){closeSheet();return}if(full.classList.contains('on'))closeFull();else closeRecs();closePack();menu.classList.remove('on')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(NK.on){closeNK();return}if(ssh.classList.contains('on')){closeSheet();return}if(full.classList.contains('on'))closeFull();else closeRecs();closePack();menu.classList.remove('on')}});
+// ===== v16: 神経衰弱（カードは読むだけ。保存データには何も書かない） =====
+const NK={on:false,list:[],first:null,lock:false,moves:0,done:0,pairs:0,t0:0,tick:0,wait:0,all:false,cols:0,rows:0};
+const NK_HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4c-4.6-3.2-7.4-5.9-7.4-9a4 4 0 0 1 7.4-2.1 4 4 0 0 1 7.4 2.1c0 3.1-2.8 5.8-7.4 9z" fill="#fff"/></svg>';
+function nkShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function nkFmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function nkLayout(){// 画面に全部入る、いちばん大きい並び（3×4・2×3 など）を選ぶ
+  const n=NK.list.length;if(!n)return;const r=nkstage.getBoundingClientRect(),g=r.width>=640?12:8,cand=[];let best=null;
+  for(let c=2;c<=n/2;c++){if(n%c)continue;const rw=n/c;if(rw<2)continue;const w=Math.min((r.width-g*(c-1))/c,(r.height-g*(rw-1))/rw*63/88,180);cand.push({c,rw,w,g})}
+  const mx=Math.max(...cand.map(x=>x.w));best=cand.filter(x=>x.w>=mx*.7).sort((p,q)=>Math.abs(p.c-p.rw)-Math.abs(q.c-q.rw)||q.w-p.w)[0];// いちばん大きい並びに近い大きさで、できるだけ正方形に近い並び（3×4 など）
+  if(!best)return;NK.cols=best.c;NK.rows=best.rw;
+  nkgrid.style.gridTemplateColumns=`repeat(${best.c},${Math.floor(best.w)}px)`;nkgrid.style.gap=best.g+'px'}
+function nkTime(){nktm.textContent=nkFmt(NK.t0?Date.now()-NK.t0:0)}
+function nkStop(){clearInterval(NK.tick);NK.tick=0;clearTimeout(NK.wait);NK.wait=0}
+function nkEmpty(msg,showAll){nkStop();NK.list=[];nkgrid.innerHTML='';nkbtns.classList.remove('on');nkstat.style.visibility='hidden';nkemsg.textContent=msg;nkall.hidden=!showAll;nkempty.classList.add('on')}
+function nkStart(){
+  nkStop();NK.first=null;NK.lock=false;NK.moves=0;NK.done=0;NK.t0=0;nkmv.textContent='0';nktm.textContent='0:00';
+  nkbtns.classList.remove('on');nkempty.classList.remove('on');nkstat.style.visibility='';
+  const fol=!NK.all&&curFolder?folders.find(f=>f.id===curFolder):null;nkfol.hidden=!fol;nkfol.textContent=fol?fol.name:'';
+  const pool=(NK.all?cards:inFolder()).filter(c=>c.img);
+  if(pool.length<2){
+    if(!NK.all&&curFolder)nkEmpty(`「${fol?fol.name:'このフォルダ'}」は${pool.length}枚だけ。\n2枚以上あると遊べるよ。`,cards.filter(c=>c.img).length>=2);
+    else nkEmpty('カードが2枚以上あると遊べるよ。\n写真を登録してからまた来てね。',false);
+    return}
+  const pick=nkShuffle(pool.slice()).slice(0,6);NK.pairs=pick.length;
+  NK.list=nkShuffle(pick.flatMap((c,i)=>[{k:i,img:c.img},{k:i,img:c.img}]));
+  nkgrid.innerHTML='';
+  NK.list.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='nkc';b.dataset.i=i;b.dataset.k=t.k;b.setAttribute('aria-label','カード '+(i+1));
+    b.innerHTML='<div class="nki"><div class="nkb">'+NK_HEART+'</div><div class="nkf"><img alt="" draggable="false"></div></div>';b.querySelector('img').src=t.img;nkgrid.appendChild(b)});
+  nkLayout()}
+function nkTap(b){
+  if(NK.lock||!b||b.classList.contains('up'))return;
+  if(!NK.t0){NK.t0=Date.now();NK.tick=setInterval(nkTime,500)}
+  b.classList.add('up');
+  if(!NK.first){NK.first=b;return}
+  const a=NK.first;NK.first=null;NK.moves++;nkmv.textContent=NK.moves;
+  if(a.dataset.k===b.dataset.k){a.classList.add('ok');b.classList.add('ok');NK.done++;
+    if(NK.done===NK.pairs){nkTime();clearInterval(NK.tick);NK.tick=0;nkres.textContent=NK.moves+'回 ・ '+nkFmt(Date.now()-NK.t0);setTimeout(()=>{if(NK.on)nkbtns.classList.add('on')},500)}
+  }else{NK.lock=true;NK.wait=setTimeout(()=>{a.classList.remove('up');b.classList.remove('up');NK.lock=false;NK.wait=0},850)}}
+function openNK(all){menu.classList.remove('on');NK.on=true;NK.all=!!all;nk.classList.add('on');nkStart()}
+function closeNK(){NK.on=false;nkStop();nk.classList.remove('on');nkgrid.innerHTML='';NK.list=[]}
+nkmi.onclick=()=>openNK(false);nkclose.onclick=closeNK;nkdone.onclick=closeNK;nkagain.onclick=()=>nkStart();nkall.onclick=()=>openNK(true);
+nkgrid.addEventListener('click',e=>nkTap(e.target.closest('.nkc')));
+addEventListener('resize',()=>{if(NK.on)nkLayout()});
 window.__oshi={S,get baseY(){return baseY},get back(){return showingBack()},get lastRel(){return lastRel},get pack(){return P},get folders(){return folders},get cur(){return {folder:curFolder,own:curOwn}},CR};
 
 // ===== ランダムパック（選ぶ → 自動で開いて3枚が表向きで出てくる） =====
