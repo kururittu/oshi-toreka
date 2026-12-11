@@ -45,8 +45,9 @@ h1.logo{display:flex;align-items:center;gap:9px;white-space:nowrap;font-family:i
 #menu .mi .mis{font-size:12px;color:var(--sub);white-space:nowrap}
 #menu .mi .mis.due,#menu .mi .mis[data-s="relogin"],#menu .mi .mis[data-s="error"]{color:var(--pink);font-weight:600}
 #menu .mi .mis[hidden]{display:none}
-#menubtn{position:relative;width:34px;height:34px;margin-right:2px;background:#fff;box-shadow:inset 0 0 0 1px var(--line),0 1px 3px rgba(0,0,0,.05);color:#3a3a3c}#menubtn svg{width:18px;height:18px}#menubtn:active{background:#f2f2f5}
-#menubtn.due::after,#menubtn.alert::after{content:"";position:absolute;top:-1px;right:-1px;width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 2px #fff}
+/* v19: 見た目の丸は34→40pxに少し大きく、押せる範囲は見た目より広い48px（見た目は薄い枠つきの丸のまま） */
+#menubtn{position:relative;width:48px;height:48px;margin:-7px -5px -7px 0;background:none;box-shadow:none;color:#3a3a3c}#menubtn::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px var(--line),0 1px 3px rgba(0,0,0,.05);z-index:-1}#menubtn svg{position:relative;width:20px;height:20px}#menubtn:active{background:none}#menubtn:active::before{background:#f2f2f5}
+#menubtn.due::after,#menubtn.alert::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 2px #fff}
 .persistst{margin:6px 12px 8px;font-size:11px;color:var(--sub);line-height:1.4}
 /* grid */
 main{padding:6px 12px calc(var(--sb) + 120px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:1100px;margin:auto}
@@ -420,6 +421,73 @@ header .countrow .syncst,header .countrow .recchip{margin-top:0}
 #nkbtns .nkrow{display:flex;gap:26px}
 #nkbtns .pill{height:50px;padding:0 26px;box-shadow:0 4px 16px rgba(0,0,0,.08);display:flex;align-items:center;gap:6px}
 #nkbtns .pill:not(.pri){background:#fff}
+/* v18/v19: むずかしさ・ランキング（保存は localStorage の専用キーだけ。IndexedDB には触らない） */
+/* v19: むずかしさはプレイ画面の上に小さく。選ぶもの（文字＋下線）として、押すボタンとは見た目を分ける */
+#nklvb{position:absolute;right:58px;top:calc(var(--st) + 9px);height:34px;display:flex;align-items:center;gap:2px}
+#nklvb button{position:relative;white-space:nowrap;padding:6px 8px 7px;font-size:13px;font-weight:500;color:#aeaeb2;letter-spacing:.03em;line-height:1;transition:color .2s}
+#nklvb button[aria-checked="true"]{color:var(--ink);font-weight:700}
+#nklvb button[aria-checked="true"]::after{content:"";position:absolute;left:9px;right:9px;bottom:0;height:2px;border-radius:2px;background:var(--pink)}
+#nklvb button:focus-visible{outline:2px solid var(--pink);outline-offset:1px;border-radius:6px}
+#nk.noplay #nklvb,#nk.noplay #nkstat{visibility:hidden}
+#nkhead h2{white-space:nowrap;max-width:calc(100% - 140px)}#nkhead h2>span{flex:none}/* v19: 長いフォルダ名はむずかしさ切り替えの手前で…にする */
+/* v19: 開いたときにカードが順番にふわっと出てくる（控えめ） */
+.nkc.deal{animation:nkdeal .42s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0) * 35ms)}
+@keyframes nkdeal{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.nkc.deal{animation:none}}
+/* v20: 開くとむずかしさを選ぶ画面。背景に選んだむずかしさのカードを薄く並べ、「はじめる」で普通の濃さにする */
+#nksel{display:none}
+#nk.sel #nksel{display:flex}
+#nk.sel #nkstat,#nk.sel #nklvb{visibility:hidden}
+#nksel{position:absolute;inset:0;z-index:3;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:calc(var(--st) + 70px) 24px calc(var(--sb) + 40px)}
+#nklv{max-width:300px;background:rgba(255,255,255,.78);box-shadow:0 2px 14px rgba(0,0,0,.05),inset 0 0 0 1px rgba(255,255,255,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#nklv button{height:46px}
+#nkln{margin:-14px 0 -10px;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.78);font-size:12px;line-height:1.6;color:var(--sub);text-align:center}
+#nkln:empty{display:none}
+#nkgo{height:52px;padding:0 44px;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.16)}
+#nkgrid{transition:opacity .55s ease}
+#nk.sel #nkgrid{opacity:.2}
+#nk.sel #nkgrid .nkc{cursor:default;pointer-events:none}
+#nk.sel #nkgrid .nkc:active{transform:none}
+@media (prefers-reduced-motion:reduce){#nkgrid{transition:none}}
+/* v22: 始めの画面のピンクを濃くして、むずかしさの切り替えと「はじめる」が目立つようにした */
+/* v21: 始めの画面（むずかしさを選ぶ画面）の背景を、アプリのピンクに合うやわらかいピンクにして、モーダルとして出てきた感じにする。
+   色の切り替わりをなめらかにするため、#nk の上にピンクの層を重ねて濃さを変える（#nk の背景そのものは今までの白っぽい色のまま） */
+#nk::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 40%,#ffc2d6,#ff94b8);opacity:0;transition:opacity .55s ease}
+#nk.sel::before{opacity:1}
+#nkstage,#nkempty{z-index:1}
+@media (prefers-reduced-motion:reduce){#nk::before{transition:none}}
+#nkrank{display:none}
+.nkseg{display:flex;gap:3px;padding:3px;border-radius:999px;background:#ececf0;width:100%;max-width:340px}
+.nkseg button{flex:1;min-width:0;height:56px;border-radius:999px;color:#6e6e73;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.25;transition:background .2s,color .2s,box-shadow .2s}
+.nkseg button b{font-size:16px;font-weight:700;letter-spacing:.04em}
+.nkseg button span{font-size:11px;letter-spacing:.02em;opacity:.8}
+.nkseg button[aria-checked="true"]{background:#fff;color:var(--pink);box-shadow:0 2px 8px rgba(0,0,0,.08),inset 0 0 0 1.5px var(--pink)}
+#nkrlv button{height:40px}
+#nkcmsg{margin:0;font-size:12px;line-height:1.5;color:var(--sub)}
+#nknamew{margin:auto 0;display:none;flex-direction:column;align-items:center;gap:12px;width:100%;padding:18px 20px 18px;border-radius:22px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.10),0 0 0 1px rgba(0,0,0,.03)}
+#nkbtns.ask{width:min(88vw,340px);left:0;right:0;margin:0 auto;gap:10px}
+#nkbtns.ask #nknamew{display:flex}
+.nkname{display:flex;align-items:center;gap:10px;width:100%;font-size:13px;color:var(--sub);white-space:nowrap}
+.nkname input{flex:1;min-width:0;width:auto;padding:11px 14px;border:none;background:#ececf0;border-radius:12px;font:inherit;font-size:16px;color:var(--ink)}
+.nkname input:focus{outline:none;box-shadow:0 0 0 2px var(--pink)}
+.nkname input::placeholder{color:#b4b4ba}
+#nkok{height:46px;padding:0 40px;font-size:15px}
+#nkrank{position:absolute;inset:0;z-index:20;flex-direction:column;align-items:center;gap:14px;padding:calc(var(--st) + 14px) 20px calc(var(--sb) + 20px);background:radial-gradient(120% 80% at 50% 40%,#ffffff,#f1f1f5);overflow-y:auto}
+#nkrank.on{display:flex}
+#nkrank h2{margin:0 0 6px;align-self:flex-start;width:100%;max-width:440px;font-size:24px;font-weight:700;letter-spacing:.04em;line-height:1.2;padding-top:0}
+#nkrx{position:absolute;top:calc(var(--st) + 10px);right:12px}
+#nkrl{list-style:none;margin:6px 0 0;padding:0;width:100%;max-width:440px}
+#nkrl li{display:grid;grid-template-columns:30px 1fr auto 52px;align-items:center;gap:6px;padding:12px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#nkrl .rn{font-size:15px;font-weight:700;color:var(--sub);text-align:center}
+#nkrl li:nth-child(-n+3) .rn{color:var(--pink)}
+#nkrl .nm{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nkrl .tm{font-size:16px;font-weight:700}
+#nkrl .mv{font-size:12px;color:var(--sub);text-align:right}
+#nkrl li.me{background:#fff0f5;border-radius:12px;border-bottom-color:transparent}
+#nkrl li.me .rn{color:var(--pink)}
+#nkrnone{width:100%;max-width:440px;padding:46px 0;text-align:center;color:var(--sub);font-size:14px;line-height:1.8}
+#nkls{display:flex;gap:18px;align-items:center;justify-content:center}
+#nkmsg #nkrk2{font-size:13px;font-weight:700;color:var(--pink)}#nkmsg #nkrk2.blk{display:block;margin-top:2px;font-weight:500;color:var(--sub)}
 #nkempty{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;color:var(--sub);line-height:1.8;padding:30px;font-size:14px}
 #nkempty.on{display:flex}
 #nkemsg{white-space:pre-line}
@@ -480,12 +548,14 @@ header .countrow .syncst,header .countrow .recchip{margin-top:0}
 <div id="pbtns"><button class="pill" id="pdone" type="button">とじる</button><button class="pill pri" id="pagain" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>もう一回引く</button></div>
 </div>
 <div id="nk" aria-label="神経衰弱">
-<div id="nkhead"><h2><span>神経衰弱</span><small id="nkfol" hidden></small></h2><div id="nkstat"><span>めくった回数<b id="nkmv">0</b></span><span>タイム<b id="nktm">0:00</b></span></div></div>
+<div id="nkhead"><h2><span>神経衰弱</span><small id="nkfol" hidden></small></h2><div id="nkstat"><span>めくった回数<b id="nkmv">0</b></span><span>タイム<b id="nktm">0:00</b></span></div><div id="nklvb" role="radiogroup" aria-label="むずかしさ"></div></div>
 <button class="iconbtn" id="nkclose" type="button" aria-label="閉じる"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <div id="nkstage"><div id="nkgrid"></div></div>
 <div id="nkempty"><svg width="72" height="96" viewBox="0 0 72 96" fill="none" stroke="#c7c7cc" stroke-width="2.5" stroke-dasharray="7 6"><rect x="3" y="3" width="66" height="90" rx="9"/></svg><div id="nkemsg"></div><button class="pill" id="nkall" type="button" hidden>すべてのカードで遊ぶ</button></div>
+<div id="nksel"><div class="nkseg" id="nklv" role="radiogroup" aria-label="むずかしさ"></div><p id="nkln"></p><button class="pill pri" id="nkgo" type="button">はじめる</button></div>
+<div id="nkrank"><h2>ランキング</h2><button class="iconbtn" id="nkrx" type="button" aria-label="閉じる"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="nkseg" id="nkrlv" role="radiogroup" aria-label="むずかしさ"></div><ol id="nkrl"></ol><div id="nkrnone" hidden>まだきろくがないよ。<br>クリアするとここにのるよ。</div></div>
 <canvas id="nkcf" aria-hidden="true"></canvas>
-<div id="nkbtns"><div id="nkmsg"><b>おめでとう！ぜんぶそろったよ</b><span id="nkres"></span></div><div class="nkrow"><button class="pill" id="nkdone" type="button">とじる</button><button class="pill pri" id="nkagain" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>もう一回</button></div></div>
+<div id="nkbtns"><div id="nkmsg"><b>おめでとう！ぜんぶそろったよ</b><span id="nkres"></span><span id="nkrk2"></span><span id="nkcmsg" hidden>名前は「ななし」で記録したよ</span></div><div id="nknamew"><label class="nkname"><span>なまえ</span><input id="nkname" maxlength="10" placeholder="ななし" autocomplete="off" enterkeyhint="done" aria-label="ランキングに出す名前"></label><button class="pill pri" id="nkok" type="button">けってい</button></div><div id="nkls"><button class="lnk" id="nkcr" type="button">ランキングを見る</button></div><div class="nkrow"><button class="pill" id="nkdone" type="button">とじる</button><button class="pill pri" id="nkagain" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>もう一回</button></div></div>
 </div>
 <dialog id="dlg"><form method="dialog" id="form"><span tabindex="-1" autofocus class="fstart"></span>
 <div style="display:flex;gap:12px;align-items:center"><div class="prevw"><img id="dprev" class="prev" alt=""><button type="button" id="dcrop" class="cropbtn" aria-label="トリミング"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button></div><div id="dtitle" style="font-weight:700;font-size:17px">カード情報</div></div>
@@ -734,10 +804,39 @@ function doFlip(){baseY+=180;S.vry+=120}
 fflip.onclick=doFlip;fclose.onclick=closeFull;full.addEventListener('click',e=>{if(e.target===full)closeFull()});
 fedit.onclick=()=>{if(fcur)edit(fcur)};
 fdel.onclick=async()=>{const c=fcur;if(!c||!confirm('このカードを削除しますか？'))return;await del(c.id);cards=cards.filter(x=>x!==c);closeFull();render()};
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(NK.on){closeNK();return}if(ssh.classList.contains('on')){closeSheet();return}if(full.classList.contains('on'))closeFull();else closeRecs();closePack();menu.classList.remove('on')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(NK.on){if(nkrank.classList.contains('on'))nkrank.classList.remove('on');else if(nkPend)nkCommitName();else closeNK();return}if(ssh.classList.contains('on')){closeSheet();return}if(full.classList.contains('on'))closeFull();else closeRecs();closePack();menu.classList.remove('on')}});
 // ===== v16: 神経衰弱（カードは読むだけ。保存データには何も書かない） =====
-const NK={on:false,list:[],first:null,lock:false,moves:0,done:0,pairs:0,t0:0,tick:0,wait:0,all:false,cols:0,rows:0};
+const NK={lv:1,full:true,on:false,list:[],first:null,lock:false,moves:0,done:0,pairs:0,t0:0,tick:0,wait:0,all:false,cols:0,rows:0};
 const NK_HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4c-4.6-3.2-7.4-5.9-7.4-9a4 4 0 0 1 7.4-2.1 4 4 0 0 1 7.4 2.1c0 3.1-2.8 5.8-7.4 9z" fill="#fff"/></svg>';
+// v18: むずかしさ（ペア数）とランキング。端末の localStorage だけに保存する
+const NK_LV=[{n:'初級',p:3},{n:'中級',p:6},{n:'上級',p:10}],NK_KEY='oshi-toreka-nk',NK_TOP=10;
+function nkLoad(){let d={};try{d=JSON.parse(localStorage.getItem(NK_KEY)||'{}')||{}}catch(e){}
+  const r=[0,1,2].map(i=>Array.isArray(d.r&&d.r[i])?d.r[i].filter(x=>x&&isFinite(x.t)&&isFinite(x.m)).map(x=>Object.assign({},x)).slice(0,NK_TOP):[]);
+  return {name:typeof d.name==='string'?d.name.slice(0,10):'',lv:[0,1,2].includes(d.lv)?d.lv:1,r}}
+function nkSave(d){try{localStorage.setItem(NK_KEY,JSON.stringify(d))}catch(e){}}
+function nkCmp(a,b){return Math.floor(a.t/1000)-Math.floor(b.t/1000)||a.m-b.m}// タイム（秒）が短い順、同じなら回数が少ない順
+function nkSettle(){// v18b: 名前を決めないまま終わった記録は「ななし」で確定（前に「ななし」の記録は変えない）
+  const d=nkLoad();let ch=false;d.r.forEach(a=>a.forEach(x=>{if(x.p){delete x.p;x.n='ななし';ch=true}}));if(ch)nkSave(d)}
+function nkRecord(lv,t,m){const d=nkLoad(),e={n:'ななし',p:1,t,m,d:Date.now()},a=d.r[lv];
+  let i=a.findIndex(x=>nkCmp(e,x)<0);if(i<0)i=a.length;a.splice(i,0,e);
+  const rank=i<NK_TOP?i+1:0;d.r[lv]=a.slice(0,NK_TOP);if(!rank)delete e.p;nkSave(d);return {rank,e}}
+function nkDecideName(nm){// 名前を決めた時点で、今回の記録にその名前を入れる
+  if(!nkPend)return;const d=nkLoad();nm=(nm||'').trim().slice(0,10);
+  d.r.forEach(a=>a.forEach(x=>{if(x.p&&x.d===nkPend.d){delete x.p;x.n=nm||'ななし'}}));
+  if(nm)d.name=nm;nkSave(d);nkLastE=d.r[NK.lv].find(x=>x.d===nkPend.d)||nkLastE;nkPend=null}
+function nkAskName(on){nkbtns.classList.toggle('ask',on);nkcmsg.hidden=true;if(on)nkname.value=nkLoad().name}
+function nkCommitName(){if(!nkPend)return;const left=!nkname.value.trim();nkDecideName(nkname.value);
+  nkbtns.classList.remove('ask');nkcmsg.hidden=!left;
+  nk.style.setProperty('--nkclr',Math.max(0,Math.round(innerHeight-nkbtns.getBoundingClientRect().top+12))+'px');nkAnimLayout(300)}
+function nkPool(){return (NK.all?cards:inFolder()).filter(c=>c.img)}
+function nkSegHtml(el,cur,withN){el.innerHTML=NK_LV.map((l,i)=>`<button type="button" role="radio" data-lv="${i}" aria-checked="${i===cur}"><b>${l.n}</b>${withN?`<span>${l.p*2}枚</span>`:''}</button>`).join('')}
+function nkLvHtml(cur){nklvb.innerHTML=NK_LV.map((l,i)=>`<button type="button" role="radio" data-lv="${i}" aria-checked="${i===cur}">${l.n}</button>`).join('')}
+function nkSegSet(el,cur){el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.lv===cur)))}
+function nkShowRank(lv,meE){nkRankLv=lv;nkSegHtml(nkrlv,lv,false);const a=nkLoad().r[lv];
+  nkrl.innerHTML=a.map((x,i)=>`<li${meE&&x.d===meE.d&&x.t===meE.t&&x.m===meE.m?' class="me"':''}><span class="rn">${i+1}</span><span class="nm"></span><span class="tm">${nkFmt(x.t)}</span><span class="mv">${x.m}回</span></li>`).join('');
+  [...nkrl.children].forEach((li,i)=>li.querySelector('.nm').textContent=a[i].n);
+  nkrnone.hidden=a.length>0;nkrank.classList.add('on');nkrank.scrollTop=0}
+let nkRankLv=1,nkLastE=null,nkPend=null,nkAskT=0;
 function nkShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function nkFmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function nkLayout(){// 画面に全部入る、いちばん大きい並び（3×4・2×3 など）を選ぶ
@@ -753,35 +852,55 @@ let nkAnim=0;
 function nkAnimLayout(ms){cancelAnimationFrame(nkAnim);const t0=performance.now();const step=t=>{nkLayout();if(t-t0<ms+60)nkAnim=requestAnimationFrame(step);else nkAnim=0};nkAnim=requestAnimationFrame(step)}
 function nkTime(){nktm.textContent=nkFmt(NK.t0?Date.now()-NK.t0:0)}
 function nkStop(){clearInterval(NK.tick);NK.tick=0;clearTimeout(NK.wait);NK.wait=0}
-function nkEmpty(msg,showAll){nkStop();NK.list=[];nkgrid.innerHTML='';nkbtns.classList.remove('on');nkstat.style.visibility='hidden';nkemsg.textContent=msg;nkall.hidden=!showAll;nkempty.classList.add('on')}
-function nkStart(){
+function nkEmpty(msg,showAll){nk.classList.add('noplay');nk.classList.remove('sel');nkStop();NK.list=[];nkgrid.innerHTML='';nkbtns.classList.remove('on');nkstat.style.visibility='hidden';nkemsg.textContent=msg;nkall.hidden=!showAll;nkempty.classList.add('on')}
+function nkStart(preview){
   if(nk.classList.contains('clear')){cancelAnimationFrame(nkAnim);nkAnim=0;nkstage.style.transition='none';nk.classList.remove('clear');void nkstage.offsetHeight;nkstage.style.transition=''}// もう一回：盤面をすぐプレイ中の大きさに戻す
   nkConfettiStop();nkStop();NK.fix=null;NK.first=null;NK.lock=false;NK.moves=0;NK.done=0;NK.t0=0;nkmv.textContent='0';nktm.textContent='0:00';
-  nkbtns.classList.remove('on');nkempty.classList.remove('on');nkstat.style.visibility='';
-  const fol=!NK.all&&curFolder?folders.find(f=>f.id===curFolder):null;nkfol.hidden=!fol;nkfol.textContent=fol?fol.name:'';
-  const pool=(NK.all?cards:inFolder()).filter(c=>c.img);
+  nkbtns.classList.remove('on');nkempty.classList.remove('on');nkstat.style.visibility='';nk.classList.toggle('sel',!!preview);
+  const fol=!NK.all&&curFolder?folders.find(f=>f.id===curFolder):null;nkfol.hidden=!fol;nkfol.textContent=fol?fol.name:'';nkLvHtml(NK.lv);nk.classList.remove('noplay');// v19: むずかしさは上の切り替えで示す
+  const pool=nkPool();
   if(pool.length<2){
-    if(!NK.all&&curFolder)nkEmpty(`「${fol?fol.name:'このフォルダ'}」は${pool.length}枚だけ。\n2枚以上あると遊べるよ。`,cards.filter(c=>c.img).length>=2);
-    else nkEmpty('カードが2枚以上あると遊べるよ。\n写真を登録してからまた来てね。',false);
+    if(!NK.all&&curFolder)nkEmpty(`「${fol?fol.name:'このフォルダ'}」はカードが足りないよ。\nペアがそろうと遊べるよ。`,cards.filter(c=>c.img).length>=2);
+    else nkEmpty('カードが足りないよ。\n写真を登録してからまた来てね。',false);
     return}
-  const pick=nkShuffle(pool.slice()).slice(0,6);NK.pairs=pick.length;
+  const pick=nkShuffle(pool.slice()).slice(0,NK_LV[NK.lv].p);NK.pairs=pick.length;NK.full=pick.length===NK_LV[NK.lv].p;nkLastE=null;
   NK.list=nkShuffle(pick.flatMap((c,i)=>[{k:i,img:c.img},{k:i,img:c.img}]));
   nkgrid.innerHTML='';
   NK.list.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='nkc';b.dataset.i=i;b.dataset.k=t.k;b.setAttribute('aria-label','カード '+(i+1));
-    b.innerHTML='<div class="nki"><div class="nkb">'+NK_HEART+'</div><div class="nkf"><img alt="" draggable="false"></div></div>';b.querySelector('img').src=t.img;nkgrid.appendChild(b)});
-  nkLayout()}
+    b.innerHTML='<div class="nki"><div class="nkb">'+NK_HEART+'</div><div class="nkf"><img alt="" draggable="false"></div></div>';b.querySelector('img').src=t.img;
+    b.classList.add('deal');b.style.setProperty('--i',i);b.addEventListener('animationend',()=>b.classList.remove('deal'),{once:true});nkgrid.appendChild(b)});// v19: 開いたときに順番に出てくる
+  nkLayout();
+  if(!preview){NK.t0=Date.now();NK.tick=setInterval(nkTime,500)}}// v20: タイムは遊び始めから数える
 function nkTap(b){
-  if(NK.lock||!b||b.classList.contains('up'))return;
-  if(!NK.t0){NK.t0=Date.now();NK.tick=setInterval(nkTime,500)}
+  if(nk.classList.contains('sel')||NK.lock||!b||b.classList.contains('up'))return;
   b.classList.add('up');
   if(!NK.first){NK.first=b;return}
   const a=NK.first;NK.first=null;NK.moves++;nkmv.textContent=NK.moves;
   if(a.dataset.k===b.dataset.k){a.classList.add('ok');b.classList.add('ok');nkHit(a);nkHit(b);NK.done++;
-    if(NK.done===NK.pairs){nkTime();clearInterval(NK.tick);NK.tick=0;nkres.textContent=NK.moves+'回 ・ '+nkFmt(Date.now()-NK.t0);setTimeout(()=>{if(NK.on){nkbtns.classList.add('on');nk.style.setProperty('--nkclr',Math.max(0,Math.round(innerHeight-nkbtns.getBoundingClientRect().top+12))+'px');nk.classList.add('clear');nkAnimLayout(450);nkConfetti()}},500)}
+    if(NK.done===NK.pairs){nkTime();clearInterval(NK.tick);NK.tick=0;const ms=Date.now()-NK.t0;nkres.textContent=NK_LV[NK.lv].n+' ・ '+NK.moves+'回 ・ '+nkFmt(ms);nkLastE=null;nkSettle();clearTimeout(nkAskT);nkAskName(false);let ask=false;if(NK.full){const rr=nkRecord(NK.lv,ms,NK.moves);nkLastE=rr.e;if(rr.rank){ask=true;nkPend=rr.e;nkrk2.className='';nkrk2.textContent=' ・ ランキング'+rr.rank+'位！'}else{nkrk2.className='blk';nkrk2.textContent='ランキングには届かなかったよ'}}else{nkrk2.className='blk';nkrk2.textContent='カードが少ないので、ランキングにはのらないよ'}setTimeout(()=>{if(NK.on){nkbtns.classList.add('on');if(ask&&nkPend){nkAskName(true)}nk.style.setProperty('--nkclr',Math.max(0,Math.round(innerHeight-nkbtns.getBoundingClientRect().top+12))+'px');nk.classList.add('clear');nkAnimLayout(450);nkConfetti()}},500)}
   }else{NK.lock=true;NK.wait=setTimeout(()=>{a.classList.remove('up');b.classList.remove('up');NK.lock=false;NK.wait=0},850)}}
-function openNK(all){menu.classList.remove('on');NK.on=true;NK.all=!!all;nk.classList.add('on');nkStart()}
-function closeNK(){NK.on=false;nk.classList.remove('clear');cancelAnimationFrame(nkAnim);nkAnim=0;nkstage.style.transition='';nkConfettiStop();nkStop();nk.classList.remove('on');nkgrid.innerHTML='';NK.list=[]}
-nkmi.onclick=()=>openNK(false);nkclose.onclick=closeNK;nkdone.onclick=closeNK;nkagain.onclick=()=>nkStart();nkall.onclick=()=>openNK(true);
+function openNK(all){menu.classList.remove('on');NK.on=true;NK.all=!!all;nk.classList.add('on');nkrank.classList.remove('on');
+  NK.lv=nkLoad().lv;// v20: 前回のむずかしさ（初めてなら中級）を選んだ状態で、選ぶ画面を出す
+  nkShowSel()}
+function nkNote(){const n=nkPool().length,need=NK_LV[NK.lv].p;nkln.textContent=n>=2&&n<need?'カードが少ないので、ランキングにはのらないよ':''}
+function nkShowSel(){nkConfettiStop();nkStop();cancelAnimationFrame(nkAnim);nkAnim=0;nkstage.style.transition='';nk.classList.remove('clear');
+  nkSettle();clearTimeout(nkAskT);nkAskName(false);nkPend=null;nkrank.classList.remove('on');
+  NK.lv=nkLoad().lv;nkSegHtml(nklv,NK.lv,false);
+  nkStart(true);nkNote()}
+function nkGo(){if(!nk.classList.contains('sel'))return;
+  nk.classList.remove('sel');nkStop();NK.t0=Date.now();NK.tick=setInterval(nkTime,500);nkTime()}// 背景のカードがそのまま普通の濃さになって始まる
+function closeNK(){NK.on=false;nkSettle();clearTimeout(nkAskT);nkAskName(false);nkPend=null;nkrank.classList.remove('on');nk.classList.remove('sel');nk.classList.remove('clear');cancelAnimationFrame(nkAnim);nkAnim=0;nkstage.style.transition='';nkConfettiStop();nkStop();nk.classList.remove('on');nkgrid.innerHTML='';NK.list=[]}
+nkmi.onclick=()=>openNK(false);nkclose.onclick=()=>{if(nkPend)nkCommitName();closeNK()};nkdone.onclick=()=>{if(nkPend)nkCommitName();closeNK()};nkagain.onclick=()=>{if(nkPend)nkCommitName();nkStart()};nkall.onclick=()=>openNK(true);
+nkgo.onclick=()=>nkGo();
+nklv.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!nk.classList.contains('sel'))return;const lv=+b.dataset.lv;if(lv===NK.lv)return;// v20: 選ぶ画面で切り替えたら、背景の並びもその場で変わる
+  NK.lv=lv;const d=nkLoad();d.lv=lv;nkSave(d);nkSegSet(nklv,lv);nkStart(true);nkNote()});
+nklvb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const lv=+b.dataset.lv;if(lv===NK.lv)return;// v19: 切り替えたら、そのむずかしさで並べ直す
+  if(nkPend)nkCommitName();NK.lv=lv;const d=nkLoad();d.lv=lv;nkSave(d);nkStart()});
+nkok.onclick=()=>nkCommitName();
+nkname.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nkCommitName()}});
+nkcr.onclick=()=>{if(nkPend)nkCommitName();nkShowRank(NK.lv,nkLastE)};
+nkrlv.addEventListener('click',e=>{const b=e.target.closest('button');if(b)nkShowRank(+b.dataset.lv,nkLastE)});
+nkrx.onclick=()=>nkrank.classList.remove('on');
 nkgrid.addEventListener('click',e=>nkTap(e.target.closest('.nkc')));
 addEventListener('resize',()=>{if(NK.on)nkLayout()});
 window.__oshi={S,get baseY(){return baseY},get back(){return showingBack()},get lastRel(){return lastRel},get pack(){return P},get folders(){return folders},get cur(){return {folder:curFolder,own:curOwn}},CR};
